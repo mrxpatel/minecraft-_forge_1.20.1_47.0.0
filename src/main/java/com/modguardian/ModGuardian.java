@@ -46,6 +46,7 @@ public class ModGuardian {
         }
         
         LOGGER.info("ModGuardian initialized successfully!");
+        LOGGER.info("Press 'I' key to open Item Browser");
     }
 
     private void commonSetup(final FMLCommonSetupEvent event) {

@@ -11,6 +11,7 @@ displayURL="https://github.com/yourname/modguardian"
 authors="${mod_authors}"
 description='''
 ${mod_description}
+Includes an advanced Item Browser (press 'I') to view all items from loaded mods, drag items to your inventory, and view crafting recipes - similar to JEI/REI.
 '''
 
 [[dependencies.modguardian]]
