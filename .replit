@@ -1,0 +1,33 @@
+[agent]
+expertMode = true
+
+[nix]
+channel = "stable-25_05"
+packages = ["unzip", "jdk17"]
+
+[workflows]
+runButton = "Project"
+
+[[workflows.workflow]]
+name = "Project"
+mode = "parallel"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "Forge Server"
+
+[[workflows.workflow]]
+name = "Forge Server"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "./gradlew runServer --no-daemon"
+
+[workflows.workflow.metadata]
+outputType = "console"
+
+[[ports]]
+localPort = 25565
+externalPort = 80
