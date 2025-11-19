@@ -18,6 +18,13 @@ public class ModGuardianConfig {
     public int maxHistoryEntries = 20;
     public int maxCrashReports = 10;
     public boolean verboseLogging = true;
+    
+    public boolean enableWebServer = true;
+    public int webServerPort = 5000;
+    public boolean autoDisableProblematicMods = false;
+    public int crashThresholdForAutoDisable = 3;
+    public boolean enableModValidation = true;
+    public boolean trackModPerformance = true;
 
     public ModGuardianConfig() {
         load();
@@ -39,6 +46,12 @@ public class ModGuardianConfig {
                 this.maxHistoryEntries = loaded.maxHistoryEntries;
                 this.maxCrashReports = loaded.maxCrashReports;
                 this.verboseLogging = loaded.verboseLogging;
+                this.enableWebServer = loaded.enableWebServer;
+                this.webServerPort = loaded.webServerPort;
+                this.autoDisableProblematicMods = loaded.autoDisableProblematicMods;
+                this.crashThresholdForAutoDisable = loaded.crashThresholdForAutoDisable;
+                this.enableModValidation = loaded.enableModValidation;
+                this.trackModPerformance = loaded.trackModPerformance;
             }
             ModGuardian.getLogger().info("Configuration loaded");
         } catch (IOException e) {

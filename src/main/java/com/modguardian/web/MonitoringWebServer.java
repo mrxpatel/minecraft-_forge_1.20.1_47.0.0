@@ -1,4 +1,3 @@
-
 package com.modguardian.web;
 
 import com.modguardian.ModGuardian;
@@ -33,16 +32,17 @@ public class MonitoringWebServer {
     public void start() {
         try {
             server = HttpServer.create(new InetSocketAddress("0.0.0.0", PORT), 0);
-            
+
             server.createContext("/", this::handleRoot);
             server.createContext("/api/status", this::handleStatus);
             server.createContext("/api/mods", this::handleMods);
             server.createContext("/api/crashes", this::handleCrashes);
             server.createContext("/api/history", this::handleHistory);
-            
+            server.createContext("/api/config", this::handleConfig); // Added endpoint for config
+
             server.setExecutor(null);
             server.start();
-            
+
             ModGuardian.getLogger().info("ModGuardian Web Monitor started on port {}", PORT);
             ModGuardian.getLogger().info("Access the monitor at: http://0.0.0.0:{}", PORT);
         } catch (IOException e) {
@@ -68,7 +68,7 @@ public class MonitoringWebServer {
         status.put("newMods", modTracker.getNewMods().size());
         status.put("hasCrashed", crashDetector.hasCrashed());
         status.put("crashCount", crashDetector.getCrashHistory().size());
-        
+
         sendJsonResponse(exchange, 200, status);
     }
 
@@ -77,7 +77,7 @@ public class MonitoringWebServer {
         response.put("current", modTracker.getCurrentMods());
         response.put("new", modTracker.getNewMods());
         response.put("lastSuccessful", modTracker.getLastSuccessfulMods());
-        
+
         sendJsonResponse(exchange, 200, response);
     }
 
@@ -87,6 +87,11 @@ public class MonitoringWebServer {
 
     private void handleHistory(HttpExchange exchange) throws IOException {
         sendJsonResponse(exchange, 200, modTracker.getHistory());
+    }
+
+    // New handler for configuration
+    private void handleConfig(HttpExchange exchange) throws IOException {
+        sendJsonResponse(exchange, 200, config);
     }
 
     private void sendResponse(HttpExchange exchange, int statusCode, String response, String contentType) throws IOException {
@@ -254,21 +259,28 @@ public class MonitoringWebServer {
             "            <h2>⚠️ Recent Crashes</h2>\n" +
             "            <div id='crashList' class='crash-list loading'>Loading...</div>\n" +
             "        </div>\n" +
+            "\n" +
+            "        <div class='section'>\n" +
+            "            <h2>⚙️ Configuration</h2>\n" +
+            "            <div id='configInfo' class='loading'>Loading...</div>\n" +
+            "        </div>\n" +
             "    </div>\n" +
             "\n" +
             "    <script>\n" +
             "        async function fetchData() {\n" +
             "            try {\n" +
-            "                const [status, mods, crashes] = await Promise.all([\n" +
+            "                const [status, mods, crashes, config] = await Promise.all([\n" +
             "                    fetch('/api/status').then(r => r.json()),\n" +
             "                    fetch('/api/mods').then(r => r.json()),\n" +
-            "                    fetch('/api/crashes').then(r => r.json())\n" +
+            "                    fetch('/api/crashes').then(r => r.json()),\n" +
+            "                    fetch('/api/config').then(r => r.json()) // Fetch config data\n" +
             "                ]);\n" +
             "\n" +
             "                updateStats(status);\n" +
             "                updateSystemStatus(status);\n" +
             "                updateModList(mods);\n" +
             "                updateCrashList(crashes);\n" +
+            "                updateConfig(config); // Update config display\n" +
             "            } catch (error) {\n" +
             "                console.error('Error fetching data:', error);\n" +
             "            }\n" +
@@ -332,6 +344,21 @@ public class MonitoringWebServer {
             "                        '<br><strong>Suspected mods:</strong> ' + crash.analysis.suspectedMods.join(', ') : ''}\n" +
             "                </div>\n" +
             "            `).join('');\n" +
+            "        }\n" +
+            "\n" +
+            "        // Function to update the config display\n" +
+            "        function updateConfig(config) {\n" +
+            "            const configDiv = document.getElementById('configInfo');\n" +
+            "\n" +
+            "            configDiv.innerHTML = `\n" +
+            "                <div style=\"display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px;\">\n" +
+            "                    <div><strong>Track New Mods:</strong> ${config.trackNewMods ? '✅ Enabled' : '❌ Disabled'}</div>\n" +
+            "                    <div><strong>Auto-disable Problematic Mods:</strong> ${config.autoDisableProblematicMods ? '✅ Enabled' : '❌ Disabled'}</div>\n" +
+            "                    <div><strong>Crash Threshold:</strong> ${config.crashThreshold} crashes</div>\n" +
+            "                    <div><strong>Performance Tracking:</strong> ${config.trackPerformance ? '✅ Enabled' : '❌ Disabled'}</div>\n" +
+            "                    <div><strong>Web Server Port:</strong> ${config.webServerPort}</div>\n" +
+            "                </div>\n" +
+            "            `;\n" +
             "        }\n" +
             "\n" +
             "        // Initial load\n" +

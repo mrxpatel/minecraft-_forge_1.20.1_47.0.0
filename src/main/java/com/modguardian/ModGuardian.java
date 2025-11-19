@@ -38,7 +38,12 @@ public class ModGuardian {
         MinecraftForge.EVENT_BUS.register(this);
         
         modTracker.scanLoadingMods();
-        webServer.start();
+        
+        if (config.enableWebServer) {
+            webServer.start();
+            LOGGER.info("Web monitoring dashboard started at http://0.0.0.0:{}", config.webServerPort);
+            LOGGER.info("Access the monitor to view real-time mod information");
+        }
         
         LOGGER.info("ModGuardian initialized successfully!");
     }
