@@ -1,0 +1,29 @@
+
+modLoader="javafml"
+loaderVersion="[47,)"
+license="MIT"
+
+[[mods]]
+modId="modguardian"
+version="${file.jarVersion}"
+displayName="ModGuardian"
+displayURL="https://github.com/yourname/modguardian"
+authors="ModGuardian Team"
+description='''
+A comprehensive mod management and crash detection system for Minecraft Forge servers.
+Tracks mod changes, detects crashes, and provides detailed analytics.
+'''
+
+[[dependencies.modguardian]]
+    modId="forge"
+    mandatory=true
+    versionRange="[47,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.modguardian]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="[1.20.1,1.21)"
+    ordering="NONE"
+    side="BOTH"
